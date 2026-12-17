@@ -1,0 +1,5 @@
+,Original model,GRPO model
+Mean completion length,81.1,67.3
+Standard deviation,24.97345959635001,32.3323204760874
+Mean absolute error from 50,36.0,32.4
+Percentage within 5 tokens of target,10.0,10.0
