@@ -4,3 +4,30 @@ Group Relative Policy Optimization (GRPO) is a reinforcement learning algorithm 
 
 Unlike Proximal Policy Optimization (PPO), GRPO does not require a separately trained value model (critic). Instead, it estimates the relative advantage of each completion using the reward distribution within a group of generated completions.
 
+## How it works
+
+- Input prompts
+- Generate 4 completions per ONE prompt
+  - num_generations=4
+  - max_completion_length=96
+  - temperature=0.9
+- Calculate an individual reward for each completion
+- Calculate relative advantages within each group of 4 completions
+  - $\bar{r} = \frac{1}{G}\sum_{i=1}^{G}r_i$
+  - $\sigma_r = \sqrt{\frac{1}{G-1}\sum_{i=1}^{G}(r_i-\bar{r})^2}$
+  - $A_i = \frac{r_i - \bar{r}}{\sigma_r + \epsilon}$
+- Calculate GRPO loss
+  - beta=0.04
+- Perform backpropagation, and accumulate gradients every batch
+  - per_device_train_batch_size=4
+  - gradient_accumulation_steps=2
+  - fp16=True
+- Update LoRA weights every 8 completions (effective batch size is 8)
+  - per_device_train_batch_size=4
+  - gradient_accumulation_steps=2
+  - learning_rate=2e-5
+  - optim="adamw_torch"
+  - max_grad_norm=1.
+- Clear accumulated gradients
+- Repeat but now with updated LLM
+
