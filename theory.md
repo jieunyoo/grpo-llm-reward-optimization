@@ -1,4 +1,4 @@
-## Methodology: Group Relative Policy Optimization (GRPO)
+## Algorithm: Group Relative Policy Optimization (GRPO)
 
 Group Relative Policy Optimization (GRPO) is a reinforcement learning algorithm that improves a language model by generating multiple completions for the same prompt, evaluating their rewards, and updating the model based on their relative performance.
 
