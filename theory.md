@@ -46,8 +46,7 @@ Unlike Proximal Policy Optimization (PPO), GRPO does not require a separately tr
     - $A_i=\frac{r_i-\bar{r}}{\sigma_r+\epsilon}$
   - $G=4$: Number of completions per prompt.
   - $\epsilon$: Small constant to prevent division by zero.
-  - Positive advantage reinforces relatively better-performing completions.
-  - Negative advantage discourages relatively worse-performing completions.
+  - Positive advantage reinforces relatively better-performing completions; Negative advantage discourages relatively worse-performing completions.
 
 - Calculate GRPO loss (implemented internally by Hugging Face's `GRPOTrainer`).
   - Simplified loss: $`\mathcal{L}_{\text{GRPO}} \approx -\rho A + \beta D_{\text{KL}}`$
@@ -57,15 +56,19 @@ Unlike Proximal Policy Optimization (PPO), GRPO does not require a separately tr
   - $\beta$: KL regularization coefficient (`beta=0.04`).
   - $D_{\text{KL}}$: KL divergence between the current model and the frozen reference model.
   - The policy optimization term encourages higher-reward behavior.
-  - The KL penalty discourages excessive deviation from the original model.
-  - The full GRPO loss also includes policy clipping and loss normalization.
-
-- Perform backpropagation.
+  - The KL penalty discourages excessive deviation from the original model
+  - Loss normalization algo: BNPO: Batch-level Normalized Policy Optimization.
+    - `loss_type="bnpo"`  
+    - Normalize the total loss by the total number of active tokens in the local batch.
+    - Unlike conventional GRPO, BNPO gives equal weight to individual active tokens rather than equal aggregate weight to each completion. So, longer completions have more token-level loss contributions.
   - Calculate gradients of the GRPO loss with respect to the LoRA matrices $A$ and $B$.
   - The original pretrained weights $W_0$ remain frozen.
   - `per_device_train_batch_size=4`
   - `fp16=True`
-
+  - Available option: policy clipping
+    - `epsilon=0.2` with clipping interval: $[0.8,1.2]$
+    - Limits the optimization incentive for excessively large policy changes.
+    - This option is not used though right now because fresh completions are generated using the current policy rather than reusing previously generated completions
 - Accumulate gradients from two batches.
   - `gradient_accumulation_steps=2`
   - Effective batch size: $4\times2=8$ completions.
@@ -114,3 +117,23 @@ Unlike Proximal Policy Optimization (PPO), GRPO does not require a separately tr
 | PyTorch | Perform forward passes, backpropagation, and gradient calculations. |
 | AdamW (`torch.optim.AdamW`) | Update the trainable LoRA parameters using the calculated gradients. |
 | Accelerate | Manage device placement, mixed-precision training, and gradient accumulation. |
+
+## Training Methodology and Implementation
+
+| Component | Implementation |
+|---|---|
+| Reinforcement learning algorithm | Group Relative Policy Optimization (GRPO) |
+| Training framework | Hugging Face TRL (`GRPOTrainer`) |
+| Reward function | Negative absolute deviation from 50 tokens |
+| Relative advantage | Group-based reward standardization (`scale_rewards=True`) |
+| Loss normalization | BNPO (`loss_type="bnpo"`) |
+| Policy clipping | `epsilon=0.2` (effectively inactive with `num_iterations=1`) |
+| KL regularization | `beta=0.04` |
+| Reference policy | Frozen original pretrained model |
+| Fine-tuning method | LoRA (`r=16`, `lora_alpha=32`) |
+| Optimizer | AdamW |
+| Learning rate | `2e-5` |
+| Gradient clipping | `max_grad_norm=1.0` |
+| Gradient accumulation | 2 batches per optimizer update |
+| Numerical precision | FP16 mixed-precision training |
+| Model serialization | Separate LoRA adapter and merged standalone model |
