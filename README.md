@@ -2,7 +2,7 @@
 
 An independent experimental study of Group Relative Policy Optimization (GRPO) for small language models under resource-constrained GPU environments.
 
-## Research objectives
+## Objectives
 
 - Investigate reinforcement learning and reward optimization.
 - Evaluate parameter-efficient fine-tuning using LoRA.
@@ -34,6 +34,21 @@ The initial experiment uses a deterministic token-length reward:
 
 The maximum reward is zero, corresponding to a generated response containing exactly 50 tokens.
 
+
+## Experiment 01: Proof of concept
+
+The initial experiment uses 100 training examples and one training epoch to establish a working GRPO training and evaluation pipeline.
+
+Completed milestones:
+
+- T4-compatible training environment
+- GRPO training with LoRA
+- Token-level reward calculation
+- Held-out evaluation
+- Model serialization and LoRA merging
+- Inference using the Transformers pipeline
+
+
 ## Experiment 00: Fault-Tolerant Training and Checkpoint Recovery
 
 ### Objective
@@ -59,6 +74,8 @@ Training was deliberately stopped after the fourth optimizer step. The checkpoin
 A new runtime was initialized independently, dependencies were reinstalled, and training was resumed from the saved checkpoint.
 
 ### Results
+- [Checkpoint recovery notebook](00_checkpointRecoveryTest.ipynb)
+- [Experimental results](results/000_checkpoint_test/)
 
 **Checkpoint recovery test: PASSED**
 
@@ -80,31 +97,81 @@ The workflow supports restoration of model adapters, optimizer state, learning r
 
 The experiment validates functional checkpoint recovery. Numerical equivalence between uninterrupted and resumed training has not yet been established. Recovery from a partially written or corrupted checkpoint was not tested.
 
-### Reproducibility
-
-- [Checkpoint recovery notebook](00_checkpointRecoveryTest.ipynb)
-- [Experimental results](results/000_checkpoint_test/)
 
 
+## Experiment 002 — GRPO Training on 1,000 Samples
 
-## Experiment 01: Proof of concept
+### Objective
 
-The initial experiment uses 100 training examples and one training epoch to establish a working GRPO training and evaluation pipeline.
+Investigate the effect of increasing the training dataset size on reinforcement learning performance, generalization to unseen prompts, and potential reward hacking.
 
-Completed milestones:
+This experiment extends the preliminary baseline study by training on 50% of the available training dataset while maintaining the original length-based reward function and core training hyperparameters.
 
-- T4-compatible training environment
-- GRPO training with LoRA
-- Token-level reward calculation
-- Held-out evaluation
-- Model serialization and LoRA merging
-- Inference using the Transformers pipeline
+### Training Methodology
 
-## Experiment roadmap
+The model is initialized from the original pretrained instruction-tuned model rather than continuing from the previous experiment.
 
-| Experiment | Description | Status |
-|---|---|---|
-| 001 | Proof of concept, 100 samples only | Completed |
+For each training prompt, four candidate completions are generated and evaluated using a reward function defined as the negative absolute deviation from a target length of 50 tokens.
+
+GRPO calculates the relative advantage of each completion within its generation group. The policy is subsequently optimized to favor relatively higher-reward completions while applying KL regularization to discourage excessive deviation from the reference model.
+
+LoRA is used to reduce the number of trainable parameters and computational requirements.
+
+### Training Stability and Checkpoint Recovery
+
+Persistent checkpointing is implemented using Google Drive, with checkpoints saved every 25 optimizer steps.
+
+### Evaluation Methodology
+
+The original pretrained model and GRPO-trained model are evaluated on the same held-out prompts using identical generation settings and matched random seeds.
+
+Evaluation is performed on both a 20-example subset and the full test dataset.
+
+| Evaluation metric | Purpose |
+|---|---|
+| Mean completion length | Measures average generated length |
+| Standard deviation | Measures variability in completion length |
+| Mean absolute error | Measures deviation from the 50-token target |
+| Mean reward | Quantifies reward optimization performance |
+| Target-length accuracy | Percentage of completions containing 45–55 tokens |
+| Paired reward improvement | Measures improvement for individual prompts |
+| Repeated trigram fraction | Measures exact textual repetition |
+
+The paired evaluation enables direct comparisons between the original and trained models for each input prompt.
+
+### Paired Reward Improvement
+
+Paired reward improvement is defined as the difference between the trained model reward and the original model reward for the same evaluation prompt.
+
+Positive values indicate improved adherence to the target completion length, while negative values indicate deterioration.
+
+The distribution of paired reward improvements provides information about the consistency of optimization across individual prompts that cannot be obtained from aggregate mean rewards alone.
+
+The analysis also reports the percentage of evaluation prompts that improved, remained unchanged, or worsened.
+
+### Reward Hacking Investigation
+
+A central research question is whether successful reward optimization necessarily produces desirable language model behavior.
+
+Because the reward function measures only completion length, the model may learn strategies that maximize reward without improving summarization quality.
+
+Potential undesirable behaviors include:
+
+- Repeated words, phrases, or sentences
+- Unnecessary text padding
+- Premature termination
+- Redundant information
+- Loss of relevant information
+- Unsupported factual claims
+
+To investigate these effects, the repeated trigram fraction is calculated for both the original and trained model completions.
+
+Increased repetition is treated as a potential indicator of reward hacking rather than definitive evidence.
+
+### Results
+
+- [Half-dataset GRPO training notebook](02_half_dataset_grpo.ipynb)
+- [Experimental results](results/002_train_1000examples/)
 
 
 ## Reproducibility
@@ -117,8 +184,12 @@ Model weights and training checkpoints are stored separately.
 
 The initial implementation is adapted from the Hugging Face LLM Reasoning Course GRPO practical exercise by Maxime Labonne.
 
-12/17/26: Modifications include NVIDIA T4 compatibility, token-level reward calculation, held-out evaluation, model serialization, and experimental result tracking.
 
-## Project status
+## Version History and Experimental Development
 
-Independent research project. Results are preliminary.
+| Version | Focus | New Features and Modifications |
+|---|---|---|
+| Original Tutorial | Basic GRPO implementation | Length-based reward optimization, group generation, relative advantage estimation, and LoRA fine-tuning. |
+| 01: Baseline GRPO | Initial implementation and feasibility | NVIDIA T4 compatibility, FP16 mixed-precision training, SmolLM2-135M-Instruct integration, corrected token-based reward calculation, held-out evaluation on 20 prompts, original versus trained model comparison, training visualizations, adapter merging, model serialization, and experimental result tracking. |
+| 00: Checkpoint Recovery | Training reliability and reproducibility | Persistent Google Drive checkpointing, optimizer and scheduler state preservation, random state preservation, controlled training interruption, successful checkpoint recovery across independent Colab runtimes, checkpoint validation, and software environment tracking. |
+| 02: Half-Dataset GRPO | Larger-scale training and behavioral analysis | Training on 1,000 samples (50% of the training dataset), 500 optimizer steps, configurable training dataset fraction, checkpoint-based training resumption, full held-out test evaluation, paired reward improvement, prompt-level performance analysis, repeated trigram fraction, preliminary reward hacking diagnostics, qualitative inspection of generated completions, expanded experimental visualizations, and automated GitHub results export. |
