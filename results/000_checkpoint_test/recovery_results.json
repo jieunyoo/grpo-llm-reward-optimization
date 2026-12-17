@@ -1,0 +1,12 @@
+{
+    "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+    "dataset": "mlabonne/smoltldr",
+    "training_examples": 64,
+    "interruption_step": 4,
+    "checkpoint_interval": 4,
+    "planned_steps": 12,
+    "final_step": 12,
+    "runtime_deleted": true,
+    "resumed_from_checkpoint": true,
+    "test_passed": true
+}
