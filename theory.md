@@ -103,3 +103,14 @@ Unlike Proximal Policy Optimization (PPO), GRPO does not require a separately tr
 - Save the merged model for standalone inference.
 - No separate LoRA adapter is required when using the merged model.
 - Adapter merging is not an additional training step; it combines the learned adapter weights with the original pretrained weights.
+
+## Libraries and Their Roles
+
+| Library / Component | Responsibility in Our Experiment |
+|---|---|
+| Transformers | Load the pretrained LLM, tokenize inputs, and generate completions. |
+| PEFT (from HF) | Create, attach, manage, save, disable, and merge LoRA adapters. |
+| TRL (`GRPOTrainer`) from HF | Calculate relative advantages and GRPO loss, and manage the training loop. |
+| PyTorch | Perform forward passes, backpropagation, and gradient calculations. |
+| AdamW (`torch.optim.AdamW`) | Update the trainable LoRA parameters using the calculated gradients. |
+| Accelerate | Manage device placement, mixed-precision training, and gradient accumulation. |
