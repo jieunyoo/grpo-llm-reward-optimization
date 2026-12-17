@@ -16,8 +16,8 @@ Unlike Proximal Policy Optimization (PPO), GRPO does not require a separately tr
   - $\bar{r} = \frac{1}{G}\sum_{i=1}^{G}r_i$
   - $\sigma_r = \sqrt{\frac{1}{G-1}\sum_{i=1}^{G}(r_i-\bar{r})^2}$
   - $A_i = \frac{r_i - \bar{r}}{\sigma_r + \epsilon}$
-- Calculate GRPO loss (loss function created originally by HF's GRPOTrainer)
-  - Simplified loss: $\mathcal{L}_{\text{GRPO}} \approx -\rho A + \beta D_{\text{KL}}$
+- Calculate GRPO loss (loss function used is one created in HF's GRPOTrainer)
+  - Simplified loss: $`\mathcal{L}_{\text{GRPO}} \approx -\rho A + \beta D_{\text{KL}}`$
   - $\rho$: Probability ratio between the current and old policies for a generated token.
   - $A$: Relative advantage of the completion within its group.
   - $\beta$: KL regularization coefficient (`beta=0.04`).
