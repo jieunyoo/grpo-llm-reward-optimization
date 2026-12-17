@@ -1,0 +1,14 @@
+{
+    "run_name": "002_train_1000examples",
+    "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+    "dataset": "mlabonne/smoltldr",
+    "dataset_fingerprint": "72b5551e45932595",
+    "full_training_dataset_size": 2000,
+    "selected_training_examples": 1000,
+    "training_fraction": 0.5,
+    "num_epochs": 1,
+    "target_length": 50,
+    "seed": 42,
+    "checkpoint_interval": 25,
+    "checkpoints_retained": 3
+}

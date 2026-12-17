@@ -1,0 +1,7 @@
+,Original model,GRPO model
+Mean completion length,74.465,50.05
+Standard deviation,28.25385240775843,21.967483965142517
+Mean absolute error from 50,33.995,17.62
+Percentage within 5 tokens of target,6.0,19.5
+Mean reward,-33.995,-17.62
+Repeated trigram fraction (%),3.139091654926112,1.5060040431488195

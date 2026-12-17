@@ -1,0 +1,12 @@
+{
+    "training_examples": 1000,
+    "evaluation_examples": 200,
+    "original_mean_reward": -33.995,
+    "trained_mean_reward": -17.62,
+    "mean_reward_improvement": 16.375,
+    "percentage_improved": 70.0,
+    "percentage_unchanged": 10.0,
+    "percentage_worsened": 20.0,
+    "training_complete": true,
+    "completed_optimizer_steps": 500
+}
