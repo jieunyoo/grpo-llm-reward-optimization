@@ -36,7 +36,7 @@ The maximum reward is zero, corresponding to a generated response containing exa
 
 ## Experiment 001: Proof of concept
 
-The initial experiment uses 200 training examples and one training epoch to establish a working GRPO training and evaluation pipeline.
+The initial experiment uses 100 training examples and one training epoch to establish a working GRPO training and evaluation pipeline.
 
 Completed milestones:
 
