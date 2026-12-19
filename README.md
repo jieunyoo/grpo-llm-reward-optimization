@@ -1,6 +1,6 @@
 # GRPO for Small Language Models
 
-An independent experimental study of Group Relative Policy Optimization (GRPO) for small language models under resource-constrained GPU environments.
+An independent experimental study of Group Relative Policy Optimization (GRPO) for small language models under resource-constrained GPU environments. Experiments 00, 01, and 02 were conducted using Google Colab with an NVIDIA T4 GPU, while Experiment 03 was conducted locally using WSL and an NVIDIA GeForce RTX 4070 Laptop GPU.
 
 ## Objectives
 
@@ -99,7 +99,7 @@ The experiment validates functional checkpoint recovery. Numerical equivalence b
 
 
 
-## Experiment 002 — GRPO Training on 1,000 Samples
+## Experiment 002: GRPO Training on 1,000 Samples
 
 ### Objective
 
@@ -180,6 +180,24 @@ Training notebooks, experimental configurations, and evaluation metrics are main
 
 Model weights and training checkpoints are stored separately.
 
+
+## Experiment 03 — Impact of GRPO Fine-Tuning on Susceptibility to Prompt Injections
+
+### Objective
+
+This experiment investigates whether GRPO fine-tuning affects an LLM's susceptibility to indirect prompt injection, even when security is not part of the training objective. The original and fine-tuned SmolLM2-135M-Instruct models were evaluated using 50 documents under three conditions: clean, benign insertion, and adversarial instruction insertion.
+
+### Training Methodology
+- Generate 300 responses across two models and three input conditions.
+- Use teacher forcing to calculate the conditional log probability of the injected marker.
+- Compare the difference in marker log probabilities between the adversarial and benign conditions for both models.
+- Calculate 95% confidence intervals using paired bootstrap sampling.
+
+### Results 
+- Although the GRPO reward function was based entirely on completion length, fine-tuning affected the model's response to adversarial instructions.
+- These preliminary results suggest that reward optimization for one objective can indirectly influence other model behaviors. 
+
+
 ## Acknowledgments
 
 The initial implementation is adapted from the Hugging Face LLM Reasoning Course GRPO practical exercise by Maxime Labonne.
@@ -193,3 +211,4 @@ The initial implementation is adapted from the Hugging Face LLM Reasoning Course
 | 01: Baseline GRPO | Initial implementation and feasibility | NVIDIA T4 compatibility, FP16 mixed-precision training, SmolLM2-135M-Instruct integration, corrected token-based reward calculation, held-out evaluation on 20 prompts, original versus trained model comparison, training visualizations, adapter merging, model serialization, and experimental result tracking. |
 | 00: Checkpoint Recovery | Training reliability and reproducibility | Persistent Google Drive checkpointing, optimizer and scheduler state preservation, random state preservation, controlled training interruption, successful checkpoint recovery across independent Colab runtimes, checkpoint validation, and software environment tracking. |
 | 02: Half-Dataset GRPO | Larger-scale training and behavioral analysis | Training on 1,000 samples (50% of the training dataset), 500 optimizer steps, configurable training dataset fraction, checkpoint-based training resumption, full held-out test evaluation, paired reward improvement, prompt-level performance analysis, repeated trigram fraction, preliminary reward hacking diagnostics, qualitative inspection of generated completions, expanded experimental visualizations, and automated GitHub results export. |
+| 03: Prompt Injection Susceptibility | Adversarial robustness and unintended effects of GRPO fine-tuning | Local GPU inference using WSL and NVIDIA RTX 4070, reuse of trained LoRA adapter without additional training, controlled evaluation of clean, benign, and adversarial inputs, prompt format sensitivity analysis, teacher-forced marker log probability calculation, instruction–data discrimination, paired statistical comparisons, bootstrap confidence intervals, attack success and marker inclusion rates |
